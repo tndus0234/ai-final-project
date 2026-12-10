@@ -1,3 +1,8 @@
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+plt.rcParams["font.family"] = "Malgun Gothic"
+plt.rcParams["axes.unicode_minus"] = False
 # -*- coding: utf-8 -*-
 """기록 CSV 를 읽어 분류별로 묶어 보는 프로그램.
 
@@ -81,11 +86,18 @@ def 표_찍기(제목, 표, 단위):
 
 
 
+def 그래프(합계, 경로="결과.png"):
+    plt.bar(list(합계.keys()), list(합계.values()))
+    plt.title("분류별 합계")
+    plt.savefig(경로, dpi=150, bbox_inches="tight")
+
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
     묶음 = 묶기(남김)
-    표_찍기("분류별 합계", {k: v[0] for k, v in 묶음.items()}, 단위)
+    합계 = {k: v[0] for k, v in 묶음.items()}
+    표_찍기("분류별 합계", 합계, 단위)
     표_찍기("분류별 건수", {k: v[1] for k, v in 묶음.items()}, "건")
     표_찍기("분류별 최댓값", {k: v[2] for k, v in 묶음.items()}, 단위)
 
@@ -97,6 +109,8 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
+
+    그래프(합계)
 
 def main():
     설정 = config.설정()
